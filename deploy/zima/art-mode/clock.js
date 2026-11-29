@@ -1,8 +1,10 @@
 () => {
   document.body.classList.add('art-snapshot');
   const now = new Date();
-  const minute = now.getMinutes();
-  const hour = now.getHours() % 12 + minute / 60;
+  // Seconds do not advance the dial until the next whole minute.
+  const roundedMinutes = now.getHours() * 60 + 5 * Math.ceil(now.getMinutes() / 5);
+  const minute = roundedMinutes % 60;
+  const hour = (roundedMinutes % 720) / 60;
   const clock = document.querySelector('.clock');
   const ticks = Array.from({length: 60}, (_, i) =>
     '<path d="M50 5v' + (i % 5 === 0 ? 4 : 1.4) + '" stroke-width="' + (i % 5 === 0 ? 0.85 : 0.45) + '" transform="rotate(' + i * 6 + ' 50 50)"/>'
