@@ -42,7 +42,6 @@
       earlier: '{n} earlier',
       more: '+{n} more',
       wrapped: 'Today, wrapped',
-      updated: 'Updated {t}',
       offline: 'Offline · showing {t}',
       keyTitle: 'Almost there',
       keyBody: 'Open this page with ?k=your-read-key, or set the URL in the TV app.',
@@ -71,7 +70,6 @@
       earlier: '{n} antes',
       more: '+{n} más',
       wrapped: 'El día, en resumen',
-      updated: 'Actualizado {t}',
       offline: 'Sin conexión · mostrando {t}',
       keyTitle: 'Ya casi',
       keyBody: 'Abre esta página con ?k=tu-clave-de-lectura, o configura la URL en la app de la TV.',
@@ -620,10 +618,11 @@
 
   function renderStatus() {
     var d = state.data;
-    var stamp = shortTime(d.generatedAt);
-    var msg = state.offline ? t('offline', { t: stamp }) : t('updated', { t: stamp });
-    if (d.errors && d.errors.length && !state.offline) msg = d.errors[0] + ' · ' + msg;
-    $('status').textContent = msg;
+    var status = $('status');
+    status.textContent = state.offline
+      ? t('offline', { t: shortTime(d.generatedAt) })
+      : (d.errors && d.errors[0]) || '';
+    status.hidden = !status.textContent;
   }
 
   // A bad record must never stop the screen from refreshing: log and carry on.
