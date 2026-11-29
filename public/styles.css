@@ -1002,6 +1002,7 @@ body:not(.bleed):not(.art-snapshot) .clock { padding-top: 22px; }
   width: 100%; font-size: 30px; line-height: 1.18; white-space: pre-line;
   display: block; overflow: visible;
 }
+.focus-text.verse em { font-style: normal; }
 .bleed .focus-text.verse { font-size: 25px; }
 .focus.with-verse { display: flex; flex-direction: column; }
 .focus.with-verse #focus { order: 0; margin-top: 0; }
@@ -1014,7 +1015,6 @@ body:not(.bleed):not(.art-snapshot) .clock { padding-top: 22px; }
 #weather-icon { width: 48px; height: 48px; margin-right: 8px; }
 #weather-temp { font: 40px/1 var(--serif); }
 #weather-description { display: block; font-size: 17px; line-height: 1.22; }
-.weather a { font-size: 12px; color: inherit; opacity: .75; text-decoration: none; }
 .bleed .weather { color: var(--ink-2); }
 .bleed:not(.art-snapshot) .clock-row .clock { font-size: 130px; }
 .art-snapshot .clock-row { flex-direction: column; }
@@ -1022,6 +1022,6 @@ body:not(.bleed):not(.art-snapshot) .clock { padding-top: 22px; }
 .art-snapshot .weather { max-width: none; margin: 12px 0 0; text-align: center; }
 .art-snapshot #weather-icon { width: 36px; height: 36px; }
 .art-snapshot #weather-temp { font-size: 31px; }
-.art-snapshot #weather-description, .art-snapshot .weather a { margin-left: 10px; }
+.art-snapshot #weather-description { margin-left: 10px; }
 
 #weather-notice { display: block; margin-top: 5px; font: 500 17px/1.25 var(--sans); }

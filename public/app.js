@@ -616,6 +616,23 @@
     });
   }
 
+  function renderVerse(element, lines) {
+    var text = lines.join('\n');
+    // A marked phrase takes the opposite style of the italic verse.
+    var marked = /(^|[^\w_])_([^\s_](?:[^_]*?[^\s_])?)_(?![\w_])/g;
+    var from = 0;
+    var match;
+    element.textContent = '';
+    while ((match = marked.exec(text))) {
+      element.appendChild(document.createTextNode(text.slice(from, match.index) + match[1]));
+      var emphasis = document.createElement('em');
+      emphasis.textContent = match[2];
+      element.appendChild(emphasis);
+      from = marked.lastIndex;
+    }
+    element.appendChild(document.createTextNode(text.slice(from)));
+  }
+
   function renderStatus() {
     var d = state.data;
     var status = $('status');
@@ -680,7 +697,7 @@
     weather.hidden = !forecast || forecast.validUntil <= Date.now() || !!state.selected;
     if (!weather.hidden) {
       $('weather-temp').textContent = forecast.temperature + '°';
-      $('weather-description').textContent = forecast.place + (forecast.condition ? ' · ' + forecast.condition : '');
+      $('weather-description').textContent = forecast.condition || '';
       var notice = $('weather-notice');
       if (notice) {
         notice.textContent = forecast.notice || '';
@@ -708,7 +725,7 @@
     focus.parentNode.classList.toggle('with-verse', !!verse);
     if (verse) {
       focus.className = 'focus-text verse';
-      focus.textContent = verse.lines.join('\n');
+      renderVerse(focus, verse.lines);
       $('focus-label').textContent = verse.author + ' · ' + verse.title;
     }
     focus.parentNode.hidden = !day.focus && !verse;
