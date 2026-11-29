@@ -1,0 +1,8 @@
+[Unit]
+Description=Fetch the hourly Frame Dashboard verse
+After=docker.service network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker exec frame-dashboard-dashboard-1 node scripts/hourly-verse.mjs
+Restart=on-failure
+RestartSec=2min

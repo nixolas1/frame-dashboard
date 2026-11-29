@@ -4,12 +4,16 @@
 //   a new version refetches the week, a new build reloads the page.
 // POST /api/version (write key) → bump the version: "refresh the screens now".
 
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { canRead, canWrite } from '../lib/auth.js';
 import { requestUrl, send } from '../lib/http.js';
 import { bumpVersion, getVersion } from '../lib/store.js';
 
 // Vercel sets this per deployment; locally there is no build to compare.
-const BUILD = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || 'dev';
+const BUILD = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || createHash('sha256')
+  .update(readFileSync(new URL('../public/app.js', import.meta.url)))
+  .update(readFileSync(new URL('../public/styles.css', import.meta.url))).digest('hex').slice(0, 16);
 
 export default async function handler(req, res) {
   const url = requestUrl(req);

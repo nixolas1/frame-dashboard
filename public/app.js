@@ -28,15 +28,15 @@
       tomorrow: 'Tomorrow',
       tasks: 'To do',
       tasksTomorrow: 'To do tomorrow',
-      meetings: ['No meetings', '1 meeting', '{n} meetings'],
+      meetings: ['No events', '1 event', '{n} events'],
       doneOf: '{d} of {n} done',
       planned: ['Nothing planned', '1 planned', '{n} planned'],
       now: 'Now',
       minLeft: '{m} min left',
       inMin: 'in {m} min',
       fromToday: 'From today',
-      noMeetings: 'No meetings',
-      doneForDay: 'No more meetings today',
+      noMeetings: 'No events',
+      doneForDay: 'No more events today',
       noTasks: 'Nothing planned',
       noFocus: 'No plan yet — plan the week with Claude',
       earlier: '{n} earlier',
@@ -57,15 +57,15 @@
       tomorrow: 'Mañana',
       tasks: 'Pendientes',
       tasksTomorrow: 'Pendientes de mañana',
-      meetings: ['Sin juntas', '1 junta', '{n} juntas'],
+      meetings: ['Sin eventos', '1 evento', '{n} eventos'],
       doneOf: '{d} de {n} hechas',
       planned: ['Nada planeado', '1 planeada', '{n} planeadas'],
       now: 'Ahora',
       minLeft: 'quedan {m} min',
       inMin: 'en {m} min',
       fromToday: 'De hoy',
-      noMeetings: 'Sin juntas',
-      doneForDay: 'No hay más juntas hoy',
+      noMeetings: 'Sin eventos',
+      doneForDay: 'No hay más eventos hoy',
       noTasks: 'Nada planeado',
       noFocus: 'Sin plan todavía — planea la semana con Claude',
       earlier: '{n} antes',
@@ -318,6 +318,12 @@
       frame.className = 'frame' + (paper ? ' paper' : '');
       frame.style.left = left + 'px';
       frame.style.top = top + 'px';
+      var stage = $('stage').style;
+      stage.setProperty('--frame-top', top + 'px');
+      stage.setProperty('--frame-left', left + 'px');
+      stage.setProperty('--caption-top', top + outerH + 24 + 'px');
+      stage.setProperty('--week-left', Math.min(1032 - 420, Math.max(left + 284, left + outerW - 420)) + 'px');
+      stage.setProperty('--week-top', top + outerH + (left + 284 > 612 ? 134 : 24) + 'px');
       frame.style.width = outerW + 'px';
       frame.style.height = outerH + 'px';
 
@@ -334,8 +340,8 @@
 
       $('label-artist').textContent = art.artist;
       $('label-title').textContent = art.title + (art.date ? ', ' + art.date : '');
-      $('label-meta').textContent = [medium(art.medium), art.collection].filter(Boolean).join(' · ');
 
+      $('label-meta').textContent = medium(art.medium) || '';
       bleed.src = img.src;
       bleed.alt = painting.alt;
       fill.src = img.src;
@@ -396,9 +402,9 @@
     });
 
     var timed = timedEvents(day);
-    $('schedule-count').textContent = plural('meetings', timed.length);
+    $('schedule-count').textContent = timed.length || !day.events.length ? plural('meetings', timed.length) : '';
     if (!timed.length) {
-      list.appendChild(el('li', 'empty-line', t('noMeetings')));
+      if (!day.events.length) list.appendChild(el('li', 'empty-line', t('noMeetings')));
       return;
     }
 
@@ -576,13 +582,13 @@
     var out = [];
     if (lang() === 'es') {
       out.push(
-        (m === 1 ? 'Una junta' : m === 0 ? 'Sin juntas' : word(m) + ' juntas') +
+        (m === 1 ? 'Un evento' : m === 0 ? 'Sin eventos' : word(m) + ' eventos') +
           (total ? ', ' + word(done, true) + ' de ' + word(total, true) + ' hechas.' : '.')
       );
       if (c) out.push(c === 1 ? 'Una pasa a mañana.' : word(c) + ' pasan a mañana.');
     } else {
       out.push(
-        (m === 1 ? 'One meeting' : word(m) + ' meetings') +
+        (m === 1 ? 'One event' : word(m) + ' events') +
           (total ? ', ' + word(done, true) + ' of ' + word(total, true) + ' done.' : '.')
       );
       if (c) out.push(word(c) + (c === 1 ? ' moves' : ' move') + ' to tomorrow.');
@@ -677,7 +683,15 @@
       : t('todaysFocus');
     var focus = $('focus');
     focus.className = 'focus-text' + (day.focus ? '' : ' empty');
-    focus.textContent = day.focus || (state.data.planned ? '' : t('noFocus'));
+    var verse = !day.focus && state.data.verse;
+    focus.textContent = day.focus || '';
+    focus.parentNode.classList.toggle('with-verse', !!verse);
+    if (verse) {
+      focus.className = 'focus-text verse';
+      focus.textContent = verse.lines.join('\n');
+      $('focus-label').textContent = verse.author + ' · ' + verse.title;
+    }
+    focus.parentNode.hidden = !day.focus && !verse;
 
     $('schedule-label').textContent = evening ? t('tomorrow') : t('schedule');
     $('tasks-label').textContent = evening ? t('tasksTomorrow') : t('tasks');
@@ -689,7 +703,23 @@
           })
         : [];
 
-    renderEvents(day, live);
+    var scheduleDay = day;
+    var hasEvents = day.events.some(function (event) {
+      return !live || event.allDay || Date.parse(event.end) > now().getTime();
+    });
+    if (!state.selected && !hasEvents) {
+      var future = state.data.days.reduce(function (events, item) {
+        return events.concat(item.events);
+      }, []).concat(state.data.nextWeekEvents || []).filter(function (e) {
+        return e.date > day.date;
+      });
+      if (future.length) {
+        var nextDate = future.map(function (e) { return e.date; }).sort()[0];
+        scheduleDay = { events: future.filter(function (e) { return e.date === nextDate; }) };
+        $('schedule-label').textContent = fmtDay(nextDate, { weekday: 'long', month: 'short', day: 'numeric' });
+      }
+    }
+    renderEvents(scheduleDay, live && scheduleDay === day);
     renderTasks(day, carried, evening);
 
     var recap = $('recap');

@@ -1,0 +1,38 @@
+name: frame-dashboard
+services:
+  dashboard:
+    image: node:22-alpine
+    container_name: frame-dashboard-dashboard-1
+    user: "1000:1000"
+    working_dir: /app
+    command: ["node", "scripts/dev.mjs"]
+    restart: unless-stopped
+    read_only: true
+    env_file: /DATA/AppData/frame-dashboard/service.env
+    ports:
+      - "${FRAME_LAN_IP:?Set FRAME_LAN_IP}:4321:4321"
+    volumes:
+      - /DATA/AppData/frame-dashboard/src:/app:ro
+      - /DATA/AppData/frame-dashboard/plan:/app/plan
+  artwork:
+    image: frame-dashboard-art:1
+    command: ["--watch"]
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    environment:
+      FRAME_TV_HOST: "${FRAME_TV_HOST:?Set FRAME_TV_HOST}"
+      FRAME_DASHBOARD_URL: "http://${FRAME_LAN_IP}:4321"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - /DATA/AppData/frame-dashboard/art-state:/state
+      - /DATA/AppData/frame-dashboard/art-mode:/worker:ro
+    depends_on:
+      - dashboard
+x-casaos:
+  main: dashboard
+  scheme: http
+  port_map: "4321"
+  index: /
+  title:
+    custom: Frame Dashboard

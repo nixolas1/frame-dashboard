@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Make individual Frame Dashboard edits from Hermes on Zima."""
+import argparse
+import fcntl
+import json
+import sys
+from datetime import date, datetime, timedelta
+import os
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
+BASE = os.environ["FRAME_DASHBOARD_URL"].rstrip("/")
+STATE = Path("/opt/data/frame-dashboard")
+
+
+def request(path, data=None):
+    key = (STATE / "write-key").read_text().strip()
+    req = Request(BASE + path, headers={"Authorization": "Bearer " + key})
+    if data is not None:
+        req.method = "PUT"
+        req.data = json.dumps(data).encode()
+        req.add_header("Content-Type", "application/json")
+    with urlopen(req, timeout=15) as response:
+        return json.load(response)
+
+
+def day_value(value):
+    today = datetime.now(ZoneInfo("Europe/Oslo")).date()
+    if value in ("today", "tomorrow"):
+        return today + timedelta(days=int(value == "tomorrow"))
+    return date.fromisoformat(value)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    cmds = parser.add_subparsers(dest="action", required=True)
+    cmds.add_parser("settings")
+    cmds.add_parser("layout").add_argument("layout", choices=["bleed", "salon", "painting"])
+    cmds.add_parser("packs").add_argument("packs", nargs="+")
+    for action in ["show", "focus", "week-focus", "note", "add", "done", "reopen", "remove", "rename"]:
+        sub = cmds.add_parser(action)
+        sub.add_argument("day", type=day_value)
+        if action != "show":
+            sub.add_argument("text")
+        if action == "rename":
+            sub.add_argument("replacement")
+    args = parser.parse_args()
+    with (STATE / "edit.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if args.action == "settings":
+            return request("/api/settings")
+        if args.action in ("layout", "packs"):
+            return request("/api/settings", {args.action: getattr(args, args.action)})
+        day = args.day.isoformat()
+        plan = request("/api/plan?week=" + day)
+        if args.action == "show":
+            return plan
+        text = args.text.strip()
+        if args.action == "week-focus":
+            plan["focus"] = text
+        else:
+            entry = plan["days"].setdefault(day, {"tasks": []})
+            if args.action in ("focus", "note"):
+                entry[args.action] = text
+            else:
+                tasks = entry["tasks"]
+                if not text:
+                    raise ValueError("Task text is required")
+                matches = [t for t in tasks if t["text"].casefold() == text.casefold()]
+                if args.action == "add":
+                    if matches:
+                        return {"alreadyPresent": text}
+                    tasks.append({"text": text})
+                elif len(matches) != 1:
+                    raise ValueError("Expected one matching task on " + day)
+                elif args.action == "remove":
+                    tasks.remove(matches[0])
+                elif args.action == "rename":
+                    matches[0]["text"] = args.replacement.strip()
+                else:
+                    matches[0]["done"] = args.action == "done"
+        return request("/api/plan", plan)
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(main(), ensure_ascii=False))
+    except HTTPError as err:
+        sys.exit(f"Dashboard returned {err.code}: {err.read().decode()}")
+    except (OSError, ValueError) as err:
+        sys.exit(str(err))

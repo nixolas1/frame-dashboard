@@ -1,0 +1,9 @@
+# Frame Dashboard on ZimaOS
+
+The dashboard server and Art Mode worker run together as a Zima app. The worker renders a 4K snapshot, selects it on the Frame and verifies Art Mode brightness at zero. It refreshes on five-minute boundaries and retries every 30 seconds while the TV is unavailable or outside Art Mode.
+
+Use `/DATA/AppData/frame-dashboard` for deployment. Place this repository in its `src` directory and install the production Node dependencies there with `npm ci --omit=dev`. Copy `art-mode/` into the deployment directory and build its image with `docker build -t frame-dashboard-art:1 art-mode`. Create `plan/` and `art-state/` writable by UID 1000. Both contain private runtime data. Keep these directories across updates, including the TV pairing token and artwork ownership records.
+
+Configure `service.env` from the repository's `.env.example`, including separate read and write keys. Put only the read key in `art-state/read-key` with permissions limited to the worker. Set `FRAME_LAN_IP` to the server's LAN address and `FRAME_TV_HOST` to the TV address in the Compose environment. Import `compose.yaml` as a Zima custom app or start it with `docker compose -f compose.yaml up -d`. Accept the TV pairing prompt on first connection.
+
+For Hermes, set `FRAME_DASHBOARD_URL` in its container environment to the dashboard's LAN URL. Place the CLI in `/opt/data/bin/frame-dashboard`, the calendar script and write key in `/opt/data/frame-dashboard/`, and the skill in Hermes's skills directory. The calendar helper uses the existing Google authorization at `/opt/data/google_token.json` and expects the `google-auth` and `requests` Python packages. The supplied timers sync the calendar every five minutes and fetch a verse hourly. Install the files from `systemd/` under `/etc/systemd/system/`, run `systemctl daemon-reload`, then `systemctl enable --now frame-dashboard-calendar.timer frame-dashboard-verse.timer`.

@@ -1,0 +1,9 @@
+[Unit]
+Description=Sync Hermes Google Calendar to Frame Dashboard
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker exec -u 10000 hermes python3 /opt/data/frame-dashboard/sync-google-calendar.py
+TimeoutStartSec=3min

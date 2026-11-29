@@ -186,10 +186,10 @@ ol {
 
 .label {
   position: absolute;
-  left: 126px;
-  top: 902px;
-  width: 380px;
-  padding: 20px 24px 18px;
+  left: calc(var(--frame-left, 144px) + 20px);
+  top: var(--caption-top, 878px);
+  width: 240px;
+  padding: 12px 15px 13px;
   background: var(--card);
   color: var(--card-ink);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 22px -10px rgba(0, 0, 0, 0.5);
@@ -203,34 +203,35 @@ ol {
 
 .label-artist {
   font-weight: 600;
-  font-size: 17px;
-  line-height: 22px;
+  font-size: 14px;
+  line-height: 18px;
 }
 
 .label-title {
   margin-top: 4px;
   font-family: var(--serif);
   font-style: italic;
-  font-size: 24px;
-  line-height: 28px;
+  font-size: 20px;
+  line-height: 22px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
+.label-meta:empty { display: none; }
 .label-meta {
-  margin-top: 10px;
-  font-size: 15px;
-  line-height: 20px;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 16px;
   color: var(--card-ink-2);
 }
 
 .week {
   position: absolute;
-  left: 546px;
-  top: 902px;
-  width: 468px;
+  left: var(--week-left, 144px);
+  top: var(--week-top, 878px);
+  width: 420px;
   display: flex;
   justify-content: space-between;
 }
@@ -989,3 +990,18 @@ ol {
     transition: none !important;
   }
 }
+
+/* The lamp and frame form the two horizontal guides for the salon header. */
+body:not(.bleed):not(.art-snapshot) .day {
+  top: calc(var(--frame-top, 160px) - 55px);
+  height: calc(1079px - var(--frame-top, 160px));
+}
+body:not(.bleed):not(.art-snapshot) .clock { padding-top: 22px; }
+.focus-text.verse {
+  width: 100%; font-size: 30px; line-height: 1.18; white-space: pre-line;
+  display: block; overflow: visible;
+}
+.bleed .focus-text.verse { font-size: 25px; }
+.focus.with-verse { display: flex; flex-direction: column; }
+.focus.with-verse #focus { order: 0; margin-top: 0; }
+.focus.with-verse #focus-label { display: block; order: 1; margin-top: 10px; }
