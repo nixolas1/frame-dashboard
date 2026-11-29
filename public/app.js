@@ -675,6 +675,16 @@
       day: 'numeric',
     });
 
+    var forecast = state.data.weather;
+    var weather = $('weather');
+    weather.hidden = !forecast || forecast.validUntil <= Date.now() || !!state.selected;
+    if (!weather.hidden) {
+      $('weather-temp').textContent = forecast.temperature + '°';
+      $('weather-description').textContent = forecast.place + (forecast.condition ? ' · ' + forecast.condition : '');
+      var weatherParent = document.body.classList.contains('bleed') ? $('credit') : $('stage');
+      if (weather.parentNode !== weatherParent) weatherParent.appendChild(weather);
+    }
+
     $('focus-label').textContent = state.selected
       ? t('focusFor')
       : evening
