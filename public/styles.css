@@ -1007,17 +1007,21 @@ body:not(.bleed):not(.art-snapshot) .clock { padding-top: 22px; }
 .focus.with-verse #focus { order: 0; margin-top: 0; }
 .focus.with-verse #focus-label { display: block; order: 1; margin-top: 10px; }
 
-/* A wall label on the artwork side, independent of the agenda's height. */
-.weather {
-  position: absolute;
-  left: var(--week-left, 144px);
-  bottom: 34px;
-  display: flex;
-  align-items: baseline;
-  color: var(--bone);
-  white-space: nowrap;
-}
+/* Keep the forecast beside the digits and directly beneath the snapshot dial. */
+.clock-row { display: flex; align-items: center; justify-content: space-between; }
+.weather { margin-left: 16px; max-width: 164px; text-align: right; color: var(--bone); }
+.weather-reading { display: flex; align-items: center; justify-content: flex-end; }
+#weather-icon { width: 48px; height: 48px; margin-right: 8px; }
 #weather-temp { font: 40px/1 var(--serif); }
-#weather-description { margin-left: 14px; font-size: 22px; }
-.weather a { margin-left: 16px; font-size: 14px; color: inherit; opacity: .8; text-decoration: none; }
-.bleed .weather { left: 0; bottom: calc(100% + 26px); color: #fff9ed; text-shadow: 0 1px 4px #16140e, 0 2px 14px #16140e; }
+#weather-description { display: block; font-size: 17px; line-height: 1.22; }
+.weather a { font-size: 12px; color: inherit; opacity: .75; text-decoration: none; }
+.bleed .weather { color: var(--ink-2); }
+.bleed:not(.art-snapshot) .clock-row .clock { font-size: 130px; }
+.art-snapshot .clock-row { flex-direction: column; }
+.art-snapshot .weather-main { display: flex; align-items: center; justify-content: center; }
+.art-snapshot .weather { max-width: none; margin: 12px 0 0; text-align: center; }
+.art-snapshot #weather-icon { width: 36px; height: 36px; }
+.art-snapshot #weather-temp { font-size: 31px; }
+.art-snapshot #weather-description, .art-snapshot .weather a { margin-left: 10px; }
+
+#weather-notice { display: block; margin-top: 5px; font: 500 17px/1.25 var(--sans); }

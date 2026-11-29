@@ -681,8 +681,19 @@
     if (!weather.hidden) {
       $('weather-temp').textContent = forecast.temperature + '°';
       $('weather-description').textContent = forecast.place + (forecast.condition ? ' · ' + forecast.condition : '');
-      var weatherParent = document.body.classList.contains('bleed') ? $('credit') : $('stage');
-      if (weather.parentNode !== weatherParent) weatherParent.appendChild(weather);
+      var notice = $('weather-notice');
+      if (notice) {
+        notice.textContent = forecast.notice || '';
+        notice.hidden = !forecast.notice;
+      }
+      var icon = $('weather-icon');
+      if (icon) {
+        icon.hidden = !/^[a-z]+(?:_(?:day|night|polartwilight))?$/.test(forecast.symbol || '');
+        if (!icon.hidden) {
+          var src = '/weather-icons/' + forecast.symbol + '.svg';
+          if (icon.getAttribute('src') !== src) icon.src = src;
+        }
+      }
     }
 
     $('focus-label').textContent = state.selected

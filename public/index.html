@@ -50,7 +50,17 @@
       <section id="day" class="day" aria-live="polite">
         <header>
           <p id="eyebrow" class="eyebrow"></p>
-          <p class="clock"><span id="clock-time"></span><span id="clock-period" class="period"></span></p>
+          <div class="clock-row">
+            <p class="clock"><span id="clock-time"></span><span id="clock-period" class="period"></span></p>
+            <aside id="weather" class="weather" aria-label="Local forecast" hidden>
+              <div class="weather-main">
+                <div class="weather-reading"><img id="weather-icon" alt="" hidden><span id="weather-temp"></span></div>
+                <span id="weather-description"></span>
+                <a href="https://api.met.no/doc/License" tabindex="-1">MET Norway</a>
+              </div>
+              <span id="weather-notice" hidden></span>
+            </aside>
+          </div>
         </header>
 
         <div class="focus">
@@ -84,11 +94,7 @@
 
       </section>
 
-      <aside id="weather" class="weather" aria-label="Local forecast" hidden>
-        <span id="weather-temp"></span>
-        <span id="weather-description"></span>
-        <a href="https://api.met.no/doc/License" tabindex="-1" title="MET Norway forecast · CC BY 4.0 · rounded to whole degrees">MET Norway</a>
-      </aside>
+
       <p id="status" class="status"></p>
     </main>
 
