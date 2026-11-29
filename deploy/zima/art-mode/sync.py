@@ -91,7 +91,10 @@ def sync(preview=False, stage=False):
             state.update(pending=image)
             state.pop("uploading")
             save(state)
-        art.select_image(image, show=False)
+        # Selection alone can advance get_current() while the panel keeps the old photo.
+        # Check again after rendering and uploading so normal viewing stays uninterrupted.
+        display_now = art.get_artmode() == "on"
+        art.select_image(image, show=display_now)
         for _ in range(6):
             if art.get_current()["content_id"] == image:
                 break
@@ -111,7 +114,7 @@ def sync(preview=False, stage=False):
                 raise RuntimeError("Old snapshot cleanup failed")
             state["owned"].remove(old)
             save(state)
-        print("Dashboard artwork selected and verified; Art Mode brightness 0", flush=True)
+        print("Dashboard artwork selected; display requested:", display_now, "; Art Mode brightness 0", flush=True)
         return True
 
 
